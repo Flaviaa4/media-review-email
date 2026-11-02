@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Prepare Media Review</title>
+<style>
+  :root {
+    --bg:#F4F8FC; --card:#FFFFFF; --text:#042C66; --muted:#5B6B85; --accent:#3B6CB3;
+    --banner:#D1E8F9; --border:#D1E8F9; --ok:#1E7B4A; --warn:#A35200;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#111C2E; --card:#16243B; --text:#F5F5F5; --muted:#9DADC5; --accent:#9ABFF2;
+      --banner:#0B2D5E; --border:#24385A; --ok:#6FD39E; --warn:#F2B36B;
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 16px; background:var(--bg); color:var(--text); font-family:Arial, Helvetica, sans-serif; }
+  main { max-width:560px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px; }
+  h1 { margin:0 0 4px; font-size:22px; color:var(--accent); }
+  .intro { margin:0 0 24px; color:var(--muted); font-size:14px; line-height:20px; }
+  .step { margin-bottom:22px; }
+  .step-title { font-weight:bold; font-size:14px; margin-bottom:8px; }
+  .step-title span { display:inline-block; width:22px; height:22px; line-height:22px; border-radius:50%; background:var(--banner); color:var(--accent); text-align:center; font-size:12px; margin-right:8px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  label { font-size:12px; color:var(--muted); display:block; margin-bottom:4px; }
+  .field { flex:1 1 180px; }
+  input[type=date], input[type=url], input[type=file] { width:100%; font:inherit; font-size:14px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); }
+  .preview { margin-top:12px; background:var(--banner); border-radius:8px; padding:14px 16px; }
+  .preview .t { font-weight:bold; font-size:18px; color:var(--accent); }
+  .preview .d { font-size:14px; padding-left:16px; margin-top:4px; }
+  .hint { font-size:12px; color:var(--muted); margin-top:6px; line-height:17px; }
+  .status { font-size:13px; margin-top:8px; line-height:19px; }
+  .status .ok { color:var(--ok); }
+  .status .warn { color:var(--warn); }
+  button { font:inherit; font-weight:bold; font-size:15px; padding:12px 20px; border:0; border-radius:8px; background:#3B6CB3; color:#FFFFFF; cursor:pointer; width:100%; }
+  button:disabled { opacity:0.45; cursor:not-allowed; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prepare this week's Media Review</h1>
+  <p class="intro">Pick the week, select the template, and download a copy that is ready to send. The template files are not changed.</p>
+
+  <div class="step">
+    <div class="step-title"><span>1</span>Pick the week</div>
+    <div class="row">
+      <div class="field"><label for="start">From</label><input type="date" id="start"></div>
+      <div class="field"><label for="end">To</label><input type="date" id="end"></div>
+    </div>
+    <div class="hint">"To" is set to 7 days after "From" automatically. You can still change it.</div>
+    <div class="preview">
+      <div class="t">ICT Related Media Review</div>
+      <div class="d" id="dateLabel"></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><span>2</span>Select the template files</div>
+    <input type="file" id="files" accept=".html,.css" multiple>
+    <div class="hint">Select both <b>media-review-email.html</b> and <b>styles.css</b> (hold Ctrl to pick both).</div>
+    <div class="status" id="fileStatus"></div>
+  </div>
+
+  <div class="step">
+    <div class="step-title"><span>3</span>Image web address (optional)</div>
+    <input type="url" id="imgBase" placeholder="https://www.risa.gov.rw/media-review/images/">
+    <div class="hint">The folder where the images are hosted online. If filled in, every images/... path is replaced with this address, which email clients need to show the logos.</div>
+  </div>
+
+  <button id="go" disabled>Download send-ready email</button>
+  <div class="status" id="result"></div>
+</main>
+
+<script>
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var startEl = document.getElementById('start');
+  var endEl = document.getElementById('end');
+  var labelEl = document.getElementById('dateLabel');
+  var filesEl = document.getElementById('files');
+  var fileStatusEl = document.getElementById('fileStatus');
+  var imgBaseEl = document.getElementById('imgBase');
+  var goEl = document.getElementById('go');
+  var resultEl = document.getElementById('result');
+  var templateHtml = null;
+  var templateCss = null;
+
+  function toInput(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fromInput(v) {
+    var p = v.split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function addDays(d, n) {
+    var c = new Date(d); c.setDate(c.getDate() + n); return c;
+  }
+
+  function formatRange(a, b) {
+    if (a.getFullYear() !== b.getFullYear()) {
+      return a.getDate() + ' ' + MONTHS[a.getMonth()] + ' ' + a.getFullYear() + ' - ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear();
+    }
+    if (a.getMonth() !== b.getMonth()) {
+      return a.getDate() + ' ' + MONTHS[a.getMonth()] + ' - ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear();
+    }
+    return a.getDate() + ' - ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear();
+  }
+
+  function currentLabel() {
+    if (!startEl.value || !endEl.value) return null;
+    var a = fromInput(startEl.value), b = fromInput(endEl.value);
+    if (b < a) return null;
+    return formatRange(a, b);
+  }
+
+  function refresh() {
+    var label = currentLabel();
+    labelEl.textContent = label || 'Pick a "From" date that is before the "To" date';
+    goEl.disabled = !(label && templateHtml);
+  }
+
+  var monday = addDays(new Date(today.getFullYear(), today.getMonth(), today.getDate()), -((today.getDay() + 6) % 7));
+  startEl.value = toInput(monday);
+  endEl.value = toInput(addDays(monday, 7));
+
+  startEl.addEventListener('change', function () {
+    if (startEl.value) endEl.value = toInput(addDays(fromInput(startEl.value), 7));
+    refresh();
+  });
+  endEl.addEventListener('change', refresh);
+
+  filesEl.addEventListener('change', function () {
+    templateHtml = null; templateCss = null;
+    var files = Array.prototype.slice.call(filesEl.files);
+    var html = files.filter(function (f) { return /\.html?$/i.test(f.name); })[0];
+    var css = files.filter(function (f) { return /\.css$/i.test(f.name); })[0];
+    Promise.all([html ? html.text() : null, css ? css.text() : null]).then(function (r) {
+      templateHtml = r[0]; templateCss = r[1];
+      var msgs = [];
+      if (!templateHtml) msgs.push('<span class="warn">No .html file selected.</span>');
+      else if (!/class="banner-date"/.test(templateHtml)) { msgs.push('<span class="warn">' + html.name + ' has no banner date line. Is this the right file?</span>'); templateHtml = null; }
+      else msgs.push('<span class="ok">Template: ' + html.name + '</span>');
+      if (templateCss) msgs.push('<span class="ok">Styles: ' + css.name + '</span>');
+      else msgs.push('<span class="warn">No styles.css selected. Mobile and dark mode will not work in the sent email.</span>');
+      fileStatusEl.innerHTML = msgs.join('<br>');
+      refresh();
+    });
+  });
+
+  goEl.addEventListener('click', function () {
+    var label = currentLabel();
+    var out = templateHtml.replace(/(<div class="banner-date"[^>]*>)[\s\S]*?(<\/div>)/, '$1' + label + '$2');
+    var notes = ['<span class="ok">Date set to ' + label + '.</span>'];
+
+    if (templateCss) {
+      out = out.replace(/<link[^>]*href="styles\.css"[^>]*>/, function () { return '<style>\n' + templateCss + '\n</style>'; });
+      notes.push('<span class="ok">Styles included in the email.</span>');
+    }
+
+    var base = imgBaseEl.value.trim();
+    if (base) {
+      if (!/\/$/.test(base)) base += '/';
+      out = out.replace(/src="images\//g, function () { return 'src="' + base; });
+      notes.push('<span class="ok">Image paths point to ' + base + '</span>');
+    } else {
+      notes.push('<span class="warn">Image paths are still images/... and will not show in email clients until they are hosted online.</span>');
+    }
+
+    var blob = new Blob([out], { type: 'text/html' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'media-review-email-' + startEl.value + '.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    resultEl.innerHTML = notes.join('<br>');
+  });
+
+  refresh();
+</script>
+</body>
+</html>
