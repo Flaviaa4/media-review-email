@@ -1,44 +1,36 @@
 # RISA ICT Related Media Review - Email Template
 
-The weekly "ICT Related Media Review" email sent by RISA PR to all staff. It is a plain HTML email template with light and dark mode, plus a small browser tool that sets the week's date and prepares the file for sending.
+The weekly "ICT Related Media Review" email sent by RISA PR to all staff: an HTML email template with a separate stylesheet, light and dark mode, and a small browser tool that prepares the send-ready file.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `media-review-email.html` | The email template. Holds the 15 story rows. |
-| `styles.css` | Mobile and dark mode styles for the email. |
-| `prepare-email.html` | Weekly tool: sets the date and builds the send-ready copy. Never sent. |
-| `images/` | Logos and banner graphic, in light and dark versions. |
-| `images/originals/` | Uncropped or unrotated source images. Not used by the email. |
+| `media-review-email.html` | The email template, and the only file PR edits. |
+| `styles.css` | All colours, fonts, sizes and spacing, plus the mobile and dark mode rules. |
+| `prepare-email.html` | Weekly tool: sets the date and builds the send-ready file. Never sent. |
+| `HOW-TO-UPDATE.txt` | One-page plain-language guide for PR. |
+| `images/` | Logos and banner swirl, in light and dark versions. |
 
-## Weekly workflow
+## Weekly update
 
-1. **Make a copy of `media-review-email.html` and edit it.** For each story row, replace:
-   - the headline (`Add content` in `class="headline"`)
-   - the source (`Source: Add content` in `class="source"`)
-   - the link (`href="#"` on "Read article")
-2. **Open `prepare-email.html`** in Chrome or Edge.
-3. **Pick the week** on the calendar. "To" fills in as 7 days after "From".
-4. **Select both files**: your edited `media-review-email.html` and `styles.css` (hold Ctrl).
-5. **Enter the image web address** (the online folder where `images/` is hosted), if you have it.
-6. **Click "Download send-ready email".** The downloaded file, for example `media-review-email-2026-10-26.html`, is the one to send.
+Full steps for PR are in [HOW-TO-UPDATE.txt](HOW-TO-UPDATE.txt). In short:
 
-Opening `media-review-email.html` directly always shows the placeholder date (7 - 14 September 2026). The real date only appears in the downloaded copy.
+1. Copy `media-review-email.html`, search the copy for `[[` and type each headline, source and link between the brackets. The tool removes the brackets and refuses to build while any story still shows its placeholder.
+2. Open `prepare-email.html`, pick the week, select the copy and `styles.css`, and download the send-ready file.
+3. Send the downloaded file, never the copy itself.
 
-### Fewer than 15 stories
+To drop a story, delete everything from its `START STORY NN` comment to its `END STORY NN` comment, then renumber the stories below it.
 
-Each row starts at a `<!-- STORY NN -->` comment (row 01 starts at `<!-- ARTICLES -->`) and ends at the matching `</tr>`. Delete unused rows from the bottom. The numbers in the circles are typed by hand, so check them if you remove a row from the middle.
+## Why the prepare tool is needed
 
-## Why the tool is needed
-
-- **Email cannot change its own date.** Email clients block scripts, so the date is fixed when the email is sent.
-- **Gmail and Outlook ignore linked stylesheets.** The tool copies `styles.css` into the email. Without it, mobile and dark mode will not work.
-- **Images need full web addresses.** `images/...` paths only work on your computer. The tool replaces them when you give it the hosted address. The images must be uploaded to that address first.
+- **Email programs ignore linked stylesheets.** The template has no styling of its own, so the tool writes every rule from `styles.css` onto the elements it applies to (inline styles, which classic Outlook handles best). Mobile, dark-mode and Outlook-on-the-web rules cannot be inlined and go in a `<style>` block. Sent without the tool, the email has no design.
+- **Email cannot change its own date.** The tool writes the chosen week into the date line.
+- **Images need full web addresses.** `images/...` paths only work on your computer. The tool replaces them with the images' address on this GitHub repo (`IMAGE_BASE` in `prepare-email.html`).
 
 ## Images
 
-All images keep fixed sizes, so the layout holds even if an image fails to load.
+Sizes are fixed so the layout holds even if an image fails to load.
 
 | Image | Files | Desktop | Mobile |
 |---|---|---|---|
@@ -46,33 +38,27 @@ All images keep fixed sizes, so the layout holds even if an image fails to load.
 | #DigitaleNtigusige logo | `digitale-ntigusige-light.png`, `digitale-ntigusige-dark.png` | 107 x 40 | 80 x 30 |
 | Banner swirl | `banner-swirl-light.png`, `banner-swirl-dark.png` | 58 x 114 | 44 x 86 |
 
-To replace an image, keep the same file name and proportions, and trim it to the artwork (no empty page around it). If the proportions change, update the sizes in `media-review-email.html` and the mobile sizes in `styles.css`.
+To replace an image, keep the file name and proportions, and trim it to the artwork. If the proportions change, update the size in the `<img>` and in `styles.css` (desktop and mobile).
 
-## Testing
+Sent emails load the images from `https://raw.githubusercontent.com/Flaviaa4/media-review-email/main/images/`, so the repo must stay public, and image changes reach emails only once pushed. If the images move to another host, such as a RISA server, change `IMAGE_BASE` in `prepare-email.html`.
 
-Open the downloaded copy in a browser:
+The three dark images carry `style="display: none; mso-hide: all;"` so they stay hidden in clients that skip the stylesheet, including classic Outlook.
 
-- **Mobile:** narrow the window below 480px, or use DevTools device mode.
-- **Dark mode:** DevTools > More tools > Rendering > "Emulate CSS media feature prefers-color-scheme" > dark.
+## Email client support
 
-Send a test to yourself before sending to all staff, and check it in Outlook and on a phone.
-
-## Outlook
-
-| Version | Result |
+| Client | Result |
 |---|---|
-| Outlook on the web, new Outlook for Windows | Full design, including dark mode |
-| Outlook for Mac, iPhone, Android | Full design, including mobile and dark mode |
+| Apple Mail, iPhone, Android, Outlook for Mac | Full design, including mobile and dark mode |
+| Gmail | Full design. In dark mode Gmail applies its own colours. |
+| Outlook on the web, new Outlook for Windows | Full design, including our dark-mode colours (`[data-ogsc]` / `[data-ogsb]` rules in `styles.css`) |
 | Classic Outlook desktop (Windows) | Light mode only, square number badges instead of circles |
 
-The template contains Outlook-only code that **must not be removed**, even when cleaning up comments:
+The `<!--[if mso]>` blocks keep classic Outlook at 620px wide and images at their real size. Do not remove them when cleaning up comments.
 
-- Comments starting with `<!--[if mso]>` or `<!--[if !mso]>`, and the closing `<!--<![endif]-->`. They keep the email 620px wide in classic Outlook and stop the dark-mode images from showing there. A note at the top of the file says the same.
-- `mso-hide:all` on the dark images. It is Outlook-only CSS, so editors may warn "Unknown property" on it and on `mso-table-lspace`, `mso-table-rspace` and `supported-color-schemes`. These warnings are expected and can be ignored.
-
-Outlook blocks images until the reader clicks "Download pictures". The fixed image sizes keep the layout in place until then.
+Editors may warn "Unknown property" on `mso-hide`, `mso-table-lspace` and `mso-table-rspace`. They are Outlook-only and the warnings can be ignored.
 
 ## Known limitations
 
-- **Fonts** are Arial and Georgia, as email-safe stand-ins for the brand fonts Inter and Inika, so the email looks slightly different from the Figma.
-- **No footer** is included on purpose. RISA's mail system adds it.
+- **Mobile and dark mode** live in the `<style>` block, so a few setups that ignore it (for example the Gmail app with non-Google accounts) show the desktop light version. The design itself still shows, because it is inlined.
+- **Fonts:** Arial and Georgia stand in for the brand fonts Inter and Inika, so the email looks slightly different from the Figma.
+- **No footer** on purpose. RISA's mail system adds it.
