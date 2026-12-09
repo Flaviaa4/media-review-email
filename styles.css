@@ -1,53 +1,88 @@
-:root { color-scheme: light dark; supported-color-schemes: light dark; }
-body { margin:0 !important; padding:0 !important; width:100% !important; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
-table { border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }
-img { -ms-interpolation-mode:bicubic; }
-a[x-apple-data-detectors] { color:inherit !important; text-decoration:none !important; font-size:inherit !important; font-family:inherit !important; font-weight:inherit !important; line-height:inherit !important; }
+body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+img { display: block; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+.page-background { background-color: #FFFFFF; }
+.email-column { width: 100%; max-width: 620px; }
+
+.banner-title, .banner-date, .section-title, .number-circle, .read-article-link {
+  font-family: Arial, Helvetica, sans-serif;
+}
+.story-headline, .story-source { font-family: Georgia, 'Times New Roman', serif; }
+
+.header-area { padding: 24px 32px; }
+.risa-logo { width: 149px; height: 50px; }
+.digitale-logo { width: 107px; height: 40px; }
+
+.banner { background-color: #D1E8F9; }
+.banner-text { padding: 28px 0 28px 32px; }
+.banner-title { font-size: 26px; line-height: 32px; font-weight: bold; color: #3B6CB3; }
+.banner-date { font-size: 16px; line-height: 22px; color: #042C66; padding: 4px 0 0 20px; }
+.swirl-cell { width: 58px; }
+.swirl { width: 58px; height: 114px; }
+
+
+.section-title-area { padding: 24px 32px 12px 32px; }
+.section-title { border-left: 3px solid #3B6CB3; padding-left: 10px; }
+.section-title { font-size: 18px; line-height: 24px; font-weight: bold; color: #3B6CB3; }
+
+
+.stories-area { padding: 0 0 24px 32px; }
+.story-row td { padding-top: 14px; padding-bottom: 14px; border-bottom: 1px solid #D1E8F9; vertical-align: middle; }
+.number-cell { width: 28px; }
+.number-circle { width: 28px; height: 28px; line-height: 28px; border-radius: 50%; text-align: center; }
+.number-circle { background-color: #D1E8F9; color: #3B6CB3; font-size: 12px; font-weight: bold; }
+.text-cell { padding-left: 12px; padding-right: 12px; }
+.story-headline { font-size: 15px; line-height: 21px; color: #3B6CB3; }
+.story-source { margin-top: 2px; font-size: 11px; line-height: 16px; color: #9DADC5; }
+.link-cell { padding-right: 32px; white-space: nowrap; text-align: right; }
+.read-article-link { font-size: 12px; color: #3E9CE4; text-decoration: none; }
 
 @media only screen and (max-width: 480px) {
-  .header-cell { padding:16px !important; }
-  .logo-risa { width:104px !important; height:35px !important; }
-  .logo-dn { width:80px !important; height:30px !important; }
-  .banner-text { padding:20px 0 20px 16px !important; }
-  .banner-title { font-size:18px !important; line-height:24px !important; }
-  .banner-date { font-size:13px !important; line-height:18px !important; padding-left:12px !important; }
-  .swirl-cell { width:44px !important; }
-  .swirl { width:44px !important; height:86px !important; }
-  .heading-wrap { padding:20px 16px 10px 16px !important; }
-  .section-heading { font-size:15px !important; line-height:20px !important; }
-  .row-cell { padding-left:16px !important; }
-  .row-inner { padding:12px 16px 12px 0 !important; }
-  .badge-cell { width:24px !important; }
-  .badge { width:24px !important; height:24px !important; line-height:24px !important; font-size:11px !important; }
-  .headline { font-size:13px !important; line-height:18px !important; }
-  .source { font-size:10px !important; line-height:14px !important; }
-  .read-link { font-size:10px !important; }
+  .header-area { padding: 16px !important; }
+  .risa-logo { width: 104px !important; height: 35px !important; }
+  .digitale-logo { width: 80px !important; height: 30px !important; }
+  .banner-text { padding: 20px 0 20px 16px !important; }
+  .banner-title { font-size: 18px !important; line-height: 24px !important; }
+  .banner-date { font-size: 13px !important; line-height: 18px !important; padding-left: 12px !important; }
+  .swirl-cell { width: 44px !important; }
+  .swirl { width: 44px !important; height: 86px !important; }
+  .section-title-area { padding: 20px 16px 10px 16px !important; }
+  .section-title { font-size: 15px !important; line-height: 20px !important; }
+  .stories-area { padding-left: 16px !important; }
+  .story-row td { padding-top: 12px !important; padding-bottom: 12px !important; }
+  .number-cell { width: 24px !important; }
+  .number-circle { width: 24px !important; height: 24px !important; line-height: 24px !important; }
+  .number-circle { font-size: 11px !important; }
+  .story-headline { font-size: 13px !important; line-height: 18px !important; }
+  .story-source { font-size: 10px !important; line-height: 14px !important; }
+  .link-cell { padding-right: 16px !important; }
+  .read-article-link { font-size: 10px !important; }
 }
 
 @media (prefers-color-scheme: dark) {
-  .bg-page { background-color:#111C2E !important; }
-  .bg-banner { background-color:#0B2D5E !important; }
-  .banner-title { color:#FFFFFF !important; }
-  .banner-date { color:#EBF3F9 !important; }
-  .section-heading { color:#FFFFFF !important; border-left-color:#FFFFFF !important; }
-  .badge { background-color:#FFFFFF !important; color:#0B2D5E !important; }
-  .headline { color:#F5F5F5 !important; }
-  .source { color:#9DADC5 !important; }
-  .read-link { color:#9ABFF2 !important; }
-  .row-inner { border-bottom-color:#E6F2FB !important; }
-  .light-only { display:none !important; }
-  .dark-only { display:block !important; max-height:none !important; overflow:visible !important; }
+  .page-background { background-color: #111C2E !important; }
+  .light-logo, .light-swirl { display: none !important; }
+  .dark-logo, .dark-swirl { display: block !important; }
+  .banner { background-color: #0B2D5E !important; }
+  .banner-title { color: #FFFFFF !important; }
+  .banner-date { color: #EBF3F9 !important; }
+  .section-title { color: #FFFFFF !important; border-left-color: #FFFFFF !important; }
+  .story-row td { border-bottom-color: #E6F2FB !important; }
+  .number-circle { background-color: #FFFFFF !important; color: #0B2D5E !important; }
+  .story-headline { color: #F5F5F5 !important; }
+  .story-source { color: #9DADC5 !important; }
+  .read-article-link { color: #9ABFF2 !important; }
 }
 
-[data-ogsb] .bg-page { background-color:#111C2E !important; }
-[data-ogsb] .bg-banner { background-color:#0B2D5E !important; }
-[data-ogsb] .badge { background-color:#FFFFFF !important; }
-[data-ogsc] .banner-title { color:#FFFFFF !important; }
-[data-ogsc] .banner-date { color:#EBF3F9 !important; }
-[data-ogsc] .section-heading { color:#FFFFFF !important; border-left-color:#FFFFFF !important; }
-[data-ogsc] .badge { color:#0B2D5E !important; }
-[data-ogsc] .headline { color:#F5F5F5 !important; }
-[data-ogsc] .read-link { color:#9ABFF2 !important; }
-[data-ogsc] .row-inner { border-bottom-color:#E6F2FB !important; }
-[data-ogsc] .light-only { display:none !important; }
-[data-ogsc] .dark-only { display:block !important; max-height:none !important; overflow:visible !important; }
+[data-ogsb] .page-background { background-color: #111C2E !important; }
+[data-ogsc] .light-logo, [data-ogsc] .light-swirl { display: none !important; }
+[data-ogsc] .dark-logo, [data-ogsc] .dark-swirl { display: block !important; }
+[data-ogsb] .banner { background-color: #0B2D5E !important; }
+[data-ogsc] .banner-title { color: #FFFFFF !important; }
+[data-ogsc] .banner-date { color: #EBF3F9 !important; }
+[data-ogsc] .section-title { color: #FFFFFF !important; border-left-color: #FFFFFF !important; }
+[data-ogsc] .story-row td { border-bottom-color: #E6F2FB !important; }
+[data-ogsb] .number-circle { background-color: #FFFFFF !important; }
+[data-ogsc] .number-circle { color: #0B2D5E !important; }
+[data-ogsc] .story-headline { color: #F5F5F5 !important; }
+[data-ogsc] .read-article-link { color: #9ABFF2 !important; }
