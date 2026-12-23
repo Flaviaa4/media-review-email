@@ -1,64 +1,77 @@
-# RISA ICT Related Media Review - Email Template
+# RISA ICT Related Media Review - Email Tool
 
-The weekly "ICT Related Media Review" email sent by RISA PR to all staff: an HTML email template with a separate stylesheet, light and dark mode, and a small browser tool that prepares the send-ready file.
+The weekly "ICT Related Media Review" email that RISA PR sends to all staff. PR prepares it in one web page: pick the week, add the stories, check the preview, click **Copy email**, and paste it into a new message. No files to edit, nothing to download.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `media-review-email.html` | The email template, and the only file PR edits. |
-| `styles.css` | All colours, fonts, sizes and spacing, plus the mobile and dark mode rules. |
-| `prepare-email.html` | Weekly tool: sets the date and builds the send-ready file. Never sent. |
-| `HOW-TO-UPDATE.txt` | One-page plain-language guide for PR. |
+| `prepare-email.html` | The tool PR uses each week. It holds the form, the live preview, the email builder and the settings. |
+| `styles.css` | Styles for the tool's page (the section that starts with `.prep-page`), plus the styles of the reference template. |
+| `media-review-email.html` | Reference copy of the email design. The tool does not read it (see "Changing the design"). |
 | `images/` | Logos and banner swirl, in light and dark versions. |
 
-## Weekly update
+## Weekly steps for PR
 
-Full steps for PR are in [HOW-TO-UPDATE.txt](HOW-TO-UPDATE.txt). In short:
+1. Open `prepare-email.html` in Chrome or Edge (double-clicking the file is fine).
+2. **Pick the week.** Choose the "From" date. "To" is set 7 days later, and the banner date updates on its own.
+3. **Add the stories.** For each story, fill in the **Headline**, **Source** and **Link**.
+   - Pasting the link fills in the source from the website address. Check it, and correct it if needed.
+   - Type or paste the headline yourself (see "Known limitations").
+   - A new story box appears once the current one is complete, up to 15. **Remove** deletes a box and renumbers the rest. Empty boxes are ignored.
+4. **Check the preview** on the right. It updates as you type.
+5. Click **Copy email**. If a story is missing something, the page says which one and takes you to it. The button shows **Copied** when it worked.
+6. In Zimbra, open a new message in HTML mode and paste into the body. Click every "Read article" link before sending.
 
-1. Copy `media-review-email.html`, search the copy for `[[` and type each headline, source and link between the brackets. The tool removes the brackets and refuses to build while any story still shows its placeholder.
-2. Open `prepare-email.html`, pick the week, select the copy and `styles.css`, and download the send-ready file.
-3. Send the downloaded file, never the copy itself.
+**Start over** clears all stories (it asks first). The week is kept.
 
-To drop a story, delete everything from its `START STORY NN` comment to its `END STORY NN` comment, then renumber the stories below it.
+## Settings
 
-## Why the prepare tool is needed
+At the top of the script in `prepare-email.html`, in the block marked `SETTINGS`:
 
-- **Email programs ignore linked stylesheets.** The template has no styling of its own, so the tool writes every rule from `styles.css` onto the elements it applies to (inline styles, which classic Outlook handles best). Mobile, dark-mode and Outlook-on-the-web rules cannot be inlined and go in a `<style>` block. Sent without the tool, the email has no design.
-- **Email cannot change its own date.** The tool writes the chosen week into the date line.
-- **Images need full web addresses.** `images/...` paths only work on your computer. The tool replaces them with the images' address on this GitHub repo (`IMAGE_BASE` in `prepare-email.html`).
+| Setting | What it does |
+|---|---|
+| `IMAGE_FOLDER`, `IMAGES` | Web addresses of the images (see "Images"). |
+| `MAX_STORIES` | The most stories one email can hold (15). |
+| `SOURCE_NAMES` | Website address to source name, for example `newtimes.co.rw` to "The New Times". Add a line for each new news site. Unknown sites get a name made from the address (`example-news.com` becomes "Example News"). |
+| `LOOKUP_SERVICES` | Services used to try to read the headline from a link. Currently not working (see "Known limitations"). |
+
+## How the email is built
+
+The function `buildEmailHtml` in `prepare-email.html` builds the email. The preview and the copied email both come from it, so they always match.
+
+Zimbra's editor removes style blocks and CSS classes in many cases, so:
+
+- Every style that matters is written directly on each element (inline styles), in a table layout.
+- The email is 620px wide and shrinks to fit narrow screens.
+- One optional `<style>` block at the top adds smaller sizes for phones and the dark-mode colours. If an email program removes it, the light desktop version still shows correctly.
+- Everything typed into the form is escaped, so characters such as `<`, `&` and quotes appear as text.
+- There is no footer on purpose: Zimbra adds RISA's footer.
+
+## Changing the design
+
+The design of the email PR sends lives in `buildEmailHtml` in `prepare-email.html`. Changing `media-review-email.html` or the email part of `styles.css` does **not** change the copied email. A page opened from a file on the computer cannot read other files, so the tool cannot use the template file. Make design changes in `buildEmailHtml`. If you want the reference copy to stay accurate, update `media-review-email.html` too.
 
 ## Images
 
-Sizes are fixed so the layout holds even if an image fails to load.
-
-| Image | Files | Desktop | Mobile |
+| Image | Files | Desktop | Phone |
 |---|---|---|---|
 | RISA logo | `risa-logo-light.png`, `risa-logo-dark.png` | 149 x 50 | 104 x 35 |
 | #DigitaleNtigusige logo | `digitale-ntigusige-light.png`, `digitale-ntigusige-dark.png` | 107 x 40 | 80 x 30 |
 | Banner swirl | `banner-swirl-light.png`, `banner-swirl-dark.png` | 58 x 114 | 44 x 86 |
 
-To replace an image, keep the file name and proportions, and trim it to the artwork. If the proportions change, update the size in the `<img>` and in `styles.css` (desktop and mobile).
+A pasted email cannot use pictures stored on the computer, so the images load from this GitHub repo: `https://raw.githubusercontent.com/Flaviaa4/media-review-email/main/images/` (`IMAGE_FOLDER`).
 
-Sent emails load the images from `https://raw.githubusercontent.com/Flaviaa4/media-review-email/main/images/`, so the repo must stay public, and image changes reach emails only once pushed. If the images move to another host, such as a RISA server, change `IMAGE_BASE` in `prepare-email.html`.
-
-The three dark images carry `style="display: none; mso-hide: all;"` so they stay hidden in clients that skip the stylesheet, including classic Outlook.
-
-## Email client support
-
-| Client | Result |
-|---|---|
-| Apple Mail, iPhone, Android, Outlook for Mac | Full design, including mobile and dark mode |
-| Gmail | Full design. In dark mode Gmail applies its own colours. |
-| Outlook on the web, new Outlook for Windows | Full design, including our dark-mode colours (`[data-ogsc]` / `[data-ogsb]` rules in `styles.css`) |
-| Classic Outlook desktop (Windows) | Light mode only, square number badges instead of circles |
-
-The `<!--[if mso]>` blocks keep classic Outlook at 620px wide and images at their real size. Do not remove them when cleaning up comments.
-
-Editors may warn "Unknown property" on `mso-hide`, `mso-table-lspace` and `mso-table-rspace`. They are Outlook-only and the warnings can be ignored.
+- The repo must stay public, and a changed image reaches emails only once it is pushed.
+- The light images must have a see-through (transparent) background. Some phones darken the email's colours but cannot change pictures, and they often remove the dark-mode swap. With a solid background, the image then shows as a bright box. The originals with solid backgrounds are kept in `images/originals/` (not uploaded).
+- To replace an image, keep the file name and proportions. If the proportions change, update its size in `buildEmailHtml` (desktop) and in the optional style block (phone).
+- To host the images elsewhere, such as on a RISA server, change `IMAGE_FOLDER`.
 
 ## Known limitations
 
-- **Mobile and dark mode** live in the `<style>` block, so a few setups that ignore it (for example the Gmail app with non-Google accounts) show the desktop light version. The design itself still shows, because it is inlined.
-- **Fonts:** Arial and Georgia stand in for the brand fonts Inter and Inika, so the email looks slightly different from the Figma.
-- **No footer** on purpose. RISA's mail system adds it.
+- **Headlines are not filled in automatically.** The free services in `LOOKUP_SERVICES` no longer work (one is down, one now needs a paid key), and The New Times and IGIHE block automated readers with a bot check. The page tells PR to type the headline, and the message disappears once she does. The only fix worth trying is a small lookup service hosted by RISA IT, tested first against New Times and IGIHE links. Switching to it means changing only `LOOKUP_SERVICES`.
+- **Privacy:** while `LOOKUP_SERVICES` is set, pasted links are sent to those outside services. They are public news links.
+- **Phone sizes and dark mode** depend on the email program keeping the optional style block. Zimbra may remove it when pasting. The preview always shows the light desktop version.
+- **The Zimbra paste is not tested yet.** Paste a test email in HTML mode and check the colours, circles, spacing, images and links, on a computer and on a phone.
+- **Fonts:** Arial and Georgia stand in for the brand fonts Inter and Inika, so the email looks slightly different from the Figma design.
+- **Contrast:** the source text and the "Read article" link are lighter than the usual readability guideline. They were kept as designed.
