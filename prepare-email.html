@@ -3,233 +3,924 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
 <title>Prepare Media Review</title>
-<style>
-  :root {
-    --bg:#F4F8FC; --card:#FFFFFF; --text:#042C66; --muted:#5B6B85; --accent:#3B6CB3;
-    --banner:#D1E8F9; --border:#D1E8F9; --ok:#1E7B4A; --warn:#A35200;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg:#111C2E; --card:#16243B; --text:#F5F5F5; --muted:#9DADC5; --accent:#9ABFF2;
-      --banner:#0B2D5E; --border:#24385A; --ok:#6FD39E; --warn:#F2B36B;
-    }
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; padding:32px 16px; background:var(--bg); color:var(--text); font-family:Arial, Helvetica, sans-serif; }
-  main { max-width:560px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px; }
-  h1 { margin:0 0 4px; font-size:22px; color:var(--accent); }
-  .intro { margin:0 0 24px; color:var(--muted); font-size:14px; line-height:20px; }
-  .step { margin-bottom:22px; }
-  .step-title { font-weight:bold; font-size:14px; margin-bottom:8px; }
-  .step-title span { display:inline-block; width:22px; height:22px; line-height:22px; border-radius:50%; background:var(--banner); color:var(--accent); text-align:center; font-size:12px; margin-right:8px; }
-  .row { display:flex; gap:12px; flex-wrap:wrap; }
-  label { font-size:12px; color:var(--muted); display:block; margin-bottom:4px; }
-  .field { flex:1 1 180px; }
-  input[type=date], input[type=url], input[type=file] { width:100%; font:inherit; font-size:14px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); }
-  .preview { margin-top:12px; background:var(--banner); border-radius:8px; padding:14px 16px; }
-  .preview .t { font-weight:bold; font-size:18px; color:var(--accent); }
-  .preview .d { font-size:14px; padding-left:16px; margin-top:4px; }
-  .hint { font-size:12px; color:var(--muted); margin-top:6px; line-height:17px; }
-  .status { font-size:13px; margin-top:8px; line-height:19px; }
-  .status .ok { color:var(--ok); }
-  .status .warn { color:var(--warn); }
-  button { font:inherit; font-weight:bold; font-size:15px; padding:12px 20px; border:0; border-radius:8px; background:#3B6CB3; color:#FFFFFF; cursor:pointer; width:100%; }
-  button:disabled { opacity:0.45; cursor:not-allowed; }
-  input[readonly] { opacity:0.7; cursor:default; pointer-events:none; }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
-<body>
-<main>
-  <h1>Prepare this week's Media Review</h1>
-  <p class="intro">Pick the week, select the template, and download a copy that is ready to send. The template files are not changed.</p>
+<body class="prep-page">
 
-  <div class="step">
-    <div class="step-title"><span>1</span>Pick the week</div>
+<div class="layout">
+<main class="card">
+  <h1>Prepare this week's media review</h1>
+  <p class="intro">Pick the week, add your stories, check the preview, then copy the email.</p>
+
+  <section class="step" aria-labelledby="step1Title">
+    <h2 class="step-title" id="step1Title"><span>1</span>Pick the week</h2>
     <div class="row">
-      <div class="field"><label for="start">From</label><input type="date" id="start"></div>
-      <div class="field"><label for="end">To</label><input type="date" id="end" readonly tabindex="-1"></div>
+      <div class="field">
+        <label for="fromDate">From</label>
+        <input type="date" id="fromDate">
+      </div>
+      <div class="field">
+        <label for="toDate">To</label>
+        <input type="date" id="toDate" readonly tabindex="-1" aria-readonly="true">
+      </div>
     </div>
-    <div class="hint">"To" is set to 7 days after "From" automatically.</div>
-    <div class="preview">
+    <p class="hint">"To" is set 7 days after "From" automatically.</p>
+    <div class="banner-strip" aria-label="Banner as it will appear">
       <div class="t">ICT Related Media Review</div>
-      <div class="d" id="dateLabel"></div>
+      <div class="d" id="dateLine"></div>
     </div>
+  </section>
+
+  <section class="step" aria-labelledby="step2Title">
+    <h2 class="step-title" id="step2Title"><span>2</span>Add the stories</h2>
+    <p class="counter" id="counter" aria-live="polite"></p>
+    <div id="storyList"></div>
+  </section>
+
+  <div class="actions">
+    <button type="button" class="text-btn" id="startOverBtn">Start over</button>
   </div>
 
-  <div class="step">
-    <div class="step-title"><span>2</span>Select the template files</div>
-    <input type="file" id="files" accept=".html,.css" multiple>
-    <div class="hint">Select both <b>media-review-email.html</b> and <b>styles.css</b> (hold Ctrl to pick both).</div>
-    <div class="status" id="fileStatus"></div>
+  <div class="confirm" id="confirmBox" hidden>
+    <strong>Clear all stories?</strong>
+    <button type="button" class="small-btn danger" id="confirmClear">Clear</button>
+    <button type="button" class="small-btn" id="confirmKeep">Keep</button>
   </div>
-
-  <button id="go" disabled>Download send-ready email</button>
 </main>
 
+<aside class="card preview-panel" aria-labelledby="step3Title">
+  <h2 class="step-title" id="step3Title"><span>3</span>Preview and copy</h2>
+
+  <div class="surround" id="surround">
+    <div class="frame-box" id="frameBox">
+      <iframe id="previewFrame" title="Email preview" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+    </div>
+  </div>
+
+  <div class="copy-area">
+    <button type="button" class="primary" id="copyBtn" aria-live="polite">Copy email</button>
+    <p class="msg msg-error" id="copyFail" role="alert"></p>
+  </div>
+</aside>
+</div>
+
 <script>
-  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  var startEl = document.getElementById('start');
-  var endEl = document.getElementById('end');
-  var labelEl = document.getElementById('dateLabel');
-  var filesEl = document.getElementById('files');
-  var fileStatusEl = document.getElementById('fileStatus');
-  var IMAGE_BASE = 'https://raw.githubusercontent.com/Flaviaa4/media-review-email/main/images/';
-  var goEl = document.getElementById('go');
-  var templateHtml = null;
-  var templateCss = null;
-  var missing = [];
-  var PLACEHOLDERS = { 'Add headline': 'headline', 'Add source': 'source', 'Paste link': 'link' };
+// ===== SETTINGS: the only part you may need to edit =====
 
-  function toInput(d) {
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function fromInput(v) {
-    var p = v.split('-');
-    return new Date(+p[0], +p[1] - 1, +p[2]);
-  }
-  function addDays(d, n) {
-    var c = new Date(d); c.setDate(c.getDate() + n); return c;
-  }
+// Web addresses of the images in the images folder, as published on GitHub.
+// A pasted email cannot use files on this computer, so these must be https:// addresses.
+var IMAGE_FOLDER = "https://raw.githubusercontent.com/Flaviaa4/media-review-email/main/images/";
+var IMAGES = {
+  risaLogoLight: IMAGE_FOLDER + "risa-logo-light.png",            // RISA logo (shown 149 x 50)
+  risaLogoDark: IMAGE_FOLDER + "risa-logo-dark.png",              // RISA logo for dark mode
+  digitaleLight: IMAGE_FOLDER + "digitale-ntigusige-light.png",   // #DigitaleNtigusige logo (shown 107 x 40)
+  digitaleDark: IMAGE_FOLDER + "digitale-ntigusige-dark.png",     // #DigitaleNtigusige logo for dark mode
+  swirlLight: IMAGE_FOLDER + "banner-swirl-light.png",            // Banner swirl (shown 58 x 114)
+  swirlDark: IMAGE_FOLDER + "banner-swirl-dark.png"               // Banner swirl for dark mode
+};
 
-  function formatRange(a, b) {
-    if (a.getFullYear() !== b.getFullYear()) {
-      return a.getDate() + ' ' + MONTHS[a.getMonth()] + ' ' + a.getFullYear() + ' - ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear();
+// The most stories one email can hold.
+var MAX_STORIES = 15;
+
+// Services used to read a headline from a news link. They are tried in order.
+// Privacy note: the article links PR pastes are sent to these public third-party services.
+// They are public news links, so this is acceptable, but it is a third party.
+// To use a RISA-hosted service later, replace these lines with its address (the link is added to the end).
+var LOOKUP_SERVICES = [
+  "https://api.allorigins.win/raw?url=",
+  "https://corsproxy.io/?url="
+];
+
+// Website address -> name shown as the source. Add one line per news website.
+var SOURCE_NAMES = {
+  "newtimes.co.rw": "The New Times",
+  "igihe.com": "IGIHE",
+  "kigalitoday.com": "Kigali Today",
+  "taarifa.rw": "Taarifa",
+  "ktpress.rw": "KT Press"
+};
+
+// ===== END OF SETTINGS. Nothing below needs to change for normal use. =====
+
+
+// ===== HELPERS: dates, source names, escaping =====
+
+var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December"];
+var LOOKUP_TIMEOUT_MS = 8000;
+var SANS = "Arial, Helvetica, sans-serif";
+var SERIF = "Georgia, 'Times New Roman', serif";
+
+// Turns a date into the yyyy-mm-dd text a date picker uses (local date, no time zone shift).
+function toInputValue(d) {
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
+
+// Reads the yyyy-mm-dd text of a date picker as a local date, or null if empty.
+function fromInputValue(v) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+
+// Returns a new date n days after d (n may be negative).
+function addDays(d, n) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
+
+// The default "From": the most recent Monday on or before today, minus 7 days.
+function defaultFromDate(today) {
+  var t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  var daysSinceMonday = (t.getDay() + 6) % 7;
+  return addDays(t, -daysSinceMonday - 7);
+}
+
+// Writes a number with at least two digits, for example 4 -> "04".
+function pad2(n) {
+  return n < 10 ? "0" + n : String(n);
+}
+
+// Writes the banner date line, for example "14 - 21 December 2026".
+function formatRange(a, b) {
+  if (a.getFullYear() !== b.getFullYear()) {
+    return a.getDate() + " " + MONTHS[a.getMonth()] + " " + a.getFullYear() + " - " +
+      b.getDate() + " " + MONTHS[b.getMonth()] + " " + b.getFullYear();
+  }
+  if (a.getMonth() !== b.getMonth()) {
+    return a.getDate() + " " + MONTHS[a.getMonth()] + " - " +
+      b.getDate() + " " + MONTHS[b.getMonth()] + " " + b.getFullYear();
+  }
+  return a.getDate() + " - " + b.getDate() + " " + MONTHS[b.getMonth()] + " " + b.getFullYear();
+}
+
+// Makes text safe to place inside HTML (both as content and inside attribute quotes).
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// True when the text is a full web link that starts with http:// or https://.
+function isFullLink(s) {
+  if (!/^https?:\/\/\S+$/i.test(s)) return false;
+  try { return !!new URL(s).hostname; } catch (e) { return false; }
+}
+
+// Returns the website part of a link without "www.", for example "newtimes.co.rw".
+function hostOf(link) {
+  try { return new URL(link).hostname.toLowerCase().replace(/^www\./, ""); } catch (e) { return ""; }
+}
+
+// The SOURCE_NAMES list with its website addresses tidied (lower case, no "www.").
+var SOURCE_LOOKUP = (function () {
+  var out = {};
+  Object.keys(SOURCE_NAMES).forEach(function (k) {
+    out[k.trim().toLowerCase().replace(/^www\./, "")] = SOURCE_NAMES[k];
+  });
+  return out;
+}());
+
+// Web address endings removed when making a readable name from an unknown website.
+var HOST_ENDINGS = [".co.rw", ".gov.rw", ".org.rw", ".ac.rw", ".net.rw", ".co.uk", ".co.ke",
+  ".co.ug", ".co.tz", ".co.za", ".com", ".org", ".net", ".info", ".news", ".africa", ".rw"];
+
+// Gives the source name for a link: from SOURCE_NAMES, or a readable name made from the website.
+function sourceNameFor(link) {
+  var host = hostOf(link);
+  if (!host) return "";
+  var parts = host.split(".");
+  for (var i = 0; i < parts.length - 1; i++) {
+    var domain = parts.slice(i).join(".");
+    if (Object.prototype.hasOwnProperty.call(SOURCE_LOOKUP, domain)) return SOURCE_LOOKUP[domain];
+  }
+  return readableName(host);
+}
+
+// Makes a readable name from a website, for example "example-news.com" -> "Example News".
+function readableName(host) {
+  var name = host;
+  var stripped = false;
+  for (var i = 0; i < HOST_ENDINGS.length; i++) {
+    var end = HOST_ENDINGS[i];
+    if (name.length > end.length && name.slice(-end.length) === end) {
+      name = name.slice(0, -end.length);
+      stripped = true;
+      break;
     }
-    if (a.getMonth() !== b.getMonth()) {
-      return a.getDate() + ' ' + MONTHS[a.getMonth()] + ' - ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear();
+  }
+  var labels = name.split(".");
+  if (!stripped && labels.length > 1) labels.pop();
+  name = labels[labels.length - 1];
+  return name.split(/[-_]+/).filter(Boolean).map(function (w) {
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join(" ");
+}
+
+// Turns HTML entities such as "&amp;" back into characters, without running anything.
+function decodeEntities(s) {
+  var doc = new DOMParser().parseFromString("<!DOCTYPE html><body>" + s, "text/html");
+  return doc.body.textContent || "";
+}
+
+// Escapes a piece of text so it can be used inside a regular expression.
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Tidies a fetched headline (entities, spaces, trailing "| Source") without changing its wording.
+function cleanHeadline(raw, names) {
+  var s = String(raw || "");
+  if (/&(#\d+|#x[0-9a-f]+|[a-z]+);/i.test(s)) s = decodeEntities(s);
+  s = s.replace(/\s+/g, " ").trim();
+  names.forEach(function (name) {
+    name = String(name || "").trim();
+    if (!name) return;
+    // Separators: " | " or a spaced hyphen (also the long dash characters some sites use).
+    var re = new RegExp("(\\s*\\|\\s*|\\s+[-\\u2013\\u2014]\\s+)" + escapeRegExp(name) + "\\s*$", "i");
+    var cut = s.replace(re, "").trim();
+    if (cut) s = cut;
+  });
+  return s;
+}
+
+
+// ===== AUTO-FILL: reading the headline from a news link =====
+
+// Titles that mean the service got a block or error page, not the article.
+var NOT_A_HEADLINE = /^(just a moment|attention required|access denied|403 forbidden|404 not found|page not found|not found|error\b|forbidden|too many requests)/i;
+
+// Downloads a page as text through one lookup service, giving up after 8 seconds.
+function fetchPage(url) {
+  return new Promise(function (resolve, reject) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (ctrl) ctrl.abort();
+      reject(new Error("timeout"));
+    }, LOOKUP_TIMEOUT_MS);
+    var options = { credentials: "omit" };
+    if (ctrl) options.signal = ctrl.signal;
+    fetch(url, options)
+      .then(function (res) {
+        if (!res.ok) throw new Error("status " + res.status);
+        return res.text();
+      })
+      .then(function (text) { clearTimeout(timer); resolve(text); },
+            function (err) { clearTimeout(timer); reject(err); });
+  });
+}
+
+// Reads the og:title (or the <title>) and the site name from a page's HTML text.
+function readTitle(pageText) {
+  var doc = new DOMParser().parseFromString(pageText, "text/html");
+  var og = doc.querySelector('meta[property="og:title"], meta[name="og:title"]');
+  var site = doc.querySelector('meta[property="og:site_name"], meta[name="og:site_name"]');
+  var titleEl = doc.querySelector("title");
+  var title = (og && og.getAttribute("content")) || (titleEl && titleEl.textContent) || "";
+  return { title: title, siteName: site ? site.getAttribute("content") || "" : "" };
+}
+
+// Tries each lookup service in turn and resolves with a cleaned headline, or rejects if all fail.
+function lookUpHeadline(link, sourceName) {
+  var i = 0;
+  function tryNext() {
+    if (i >= LOOKUP_SERVICES.length) return Promise.reject(new Error("all lookups failed"));
+    var url = LOOKUP_SERVICES[i++] + encodeURIComponent(link);
+    return fetchPage(url).then(function (pageText) {
+      var found = readTitle(pageText);
+      var headline = cleanHeadline(found.title, [sourceName, found.siteName]);
+      if (!headline || NOT_A_HEADLINE.test(headline)) throw new Error("no headline");
+      return headline;
+    }).catch(tryNext);
+  }
+  return tryNext();
+}
+
+
+// ===== EMAIL BUILDER: the HTML that is previewed and copied =====
+
+// Returns an image tag, or an empty box of the same size when no address is set.
+function imageHtml(src, width, height, alt, slotName, extraClass, hidden) {
+  var size = "width:" + width + "px;height:" + height + "px;";
+  if (!src || !isFullLink(src)) {
+    if (hidden) return "";
+    return '<div class="mr-slot" data-slot="' + escapeHtml(slotName) + '" style="' + size + '"></div>';
+  }
+  var style = "display:" + (hidden ? "none" : "block") + ";" + size +
+    "border:0;outline:none;text-decoration:none;" + (hidden ? "mso-hide:all;" : "");
+  return '<img' + (extraClass ? ' class="' + extraClass + '"' : "") +
+    ' src="' + escapeHtml(src) + '" width="' + width + '" height="' + height +
+    '" alt="' + escapeHtml(alt) + '" style="' + style + '">';
+}
+
+// Returns an image with its dark-mode twin (the twin is only shown by the optional style block).
+function logoHtml(lightSrc, darkSrc, width, height, alt, slotName, sizeClass) {
+  var hasDark = !!(darkSrc && isFullLink(darkSrc) && lightSrc && isFullLink(lightSrc));
+  return imageHtml(lightSrc, width, height, alt, slotName, sizeClass + (hasDark ? " mr-light-img" : ""), false) +
+    (hasDark ? imageHtml(darkSrc, width, height, alt, slotName, sizeClass + " mr-dark-img", true) : "");
+}
+
+// The optional style block for phones and dark mode. Some email programs remove it.
+function optionalStyleBlock() {
+  return "<!-- Optional. Some email programs remove it. -->\n<style>\n" +
+    "@media (max-width:480px) {\n" +
+    "  .mr-pad { padding-left:16px !important; padding-right:16px !important; }\n" +
+    "  .mr-pad-left { padding-left:16px !important; }\n" +
+    "  .mr-pad-right { padding-right:16px !important; }\n" +
+    "  .mr-banner-text { padding:20px 0 20px 16px !important; }\n" +
+    "  .mr-risa { width:104px !important; height:35px !important; }\n" +
+    "  .mr-digitale { width:80px !important; height:30px !important; }\n" +
+    "  .mr-swirl-cell { width:44px !important; }\n" +
+    "  .mr-swirl { width:44px !important; height:86px !important; }\n" +
+    "  .mr-title { font-size:18px !important; line-height:24px !important; }\n" +
+    "  .mr-date { font-size:13px !important; line-height:18px !important; padding-left:12px !important; }\n" +
+    "  .mr-section { font-size:15px !important; line-height:20px !important; }\n" +
+    "  .mr-headline { font-size:13px !important; line-height:18px !important; }\n" +
+    "  .mr-source { font-size:10px !important; line-height:14px !important; }\n" +
+    "  .mr-text { padding-left:10px !important; padding-right:8px !important; }\n" +
+    "  .mr-link { font-size:11px !important; }\n" +
+    "}\n" +
+    "@media (prefers-color-scheme: dark) {\n" +
+    "  .mr-bg { background-color:#111C2E !important; }\n" +
+    "  .mr-banner { background-color:#0B2D5E !important; }\n" +
+    "  .mr-title { color:#FFFFFF !important; }\n" +
+    "  .mr-date { color:#EBF3F9 !important; }\n" +
+    "  .mr-section { color:#FFFFFF !important; border-left-color:#FFFFFF !important; }\n" +
+    "  .mr-circle { background-color:#FFFFFF !important; color:#0B2D5E !important; }\n" +
+    "  .mr-headline { color:#F5F5F5 !important; }\n" +
+    "  .mr-source { color:#9DADC5 !important; }\n" +
+    "  .mr-link { color:#9ABFF2 !important; }\n" +
+    "  .mr-row { border-bottom-color:#E6F2FB !important; }\n" +
+    "  .mr-light-img { display:none !important; }\n" +
+    "  .mr-dark-img { display:block !important; }\n" +
+    "}\n" +
+    "</style>\n";
+}
+
+// Returns one story row: number circle, headline and source, and the "Read article" link.
+function storyRowHtml(story, index) {
+  var divider = "border-bottom:1px solid #D1E8F9;";
+  var link = isFullLink(story.link) ? story.link : "";
+  var linkHtml = link
+    ? '<a class="mr-link" href="' + escapeHtml(link) + '" target="_blank" style="font-family:' + SANS +
+      ';font-size:12px;line-height:16px;color:#3E9CE4;text-decoration:none;">Read article&nbsp;&rarr;</a>'
+    : "";
+  return '<tr>' +
+    '<td class="mr-row" width="28" valign="middle" style="width:28px;padding:14px 0;' + divider + 'vertical-align:middle;">' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="28" style="width:28px;"><tr>' +
+        '<td class="mr-circle" width="28" height="28" align="center" valign="middle" bgcolor="#D1E8F9" style="width:28px;height:28px;' +
+        'border-radius:50%;background-color:#D1E8F9;color:#3B6CB3;font-family:' + SANS +
+        ';font-size:12px;line-height:28px;font-weight:bold;text-align:center;vertical-align:middle;">' + pad2(index + 1) + '</td>' +
+      '</tr></table>' +
+    '</td>' +
+    '<td class="mr-row mr-text" valign="middle" style="padding:14px 12px;' + divider + 'vertical-align:middle;">' +
+      '<div class="mr-headline" style="font-family:' + SERIF + ';font-size:14px;line-height:20px;color:#3B6CB3;">' +
+        escapeHtml(story.headline) + '</div>' +
+      '<div class="mr-source" style="margin-top:2px;font-family:' + SERIF + ';font-size:11px;line-height:16px;color:#9DADC5;">' +
+        'Source: ' + escapeHtml(story.source) + '</div>' +
+    '</td>' +
+    '<td class="mr-row mr-pad-right" align="right" valign="middle" nowrap style="padding:14px 32px 14px 0;' + divider +
+      'white-space:nowrap;text-align:right;vertical-align:middle;">' + linkHtml + '</td>' +
+  '</tr>';
+}
+
+// Builds the whole email as an HTML fragment. The preview and the copy both use this.
+function buildEmailHtml(week, stories) {
+  var table = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
+  var rows = stories.map(storyRowHtml).join("");
+  return optionalStyleBlock() +
+    '<table ' + table + ' class="mr-bg" width="620" align="center" bgcolor="#FFFFFF" ' +
+      'style="width:100%;max-width:620px;margin:0 auto;background-color:#FFFFFF;border-collapse:collapse;">' +
+
+    // 1. Header: RISA logo left, #DigitaleNtigusige logo right.
+    '<tr><td class="mr-pad" style="padding:24px 32px;">' +
+      '<table ' + table + ' width="100%" style="width:100%;"><tr>' +
+        '<td align="left" valign="middle" style="vertical-align:middle;">' +
+          logoHtml(IMAGES.risaLogoLight, IMAGES.risaLogoDark, 149, 50, "Rwanda Information Society Authority", "RISA logo", "mr-risa") +
+        '</td>' +
+        '<td align="right" valign="middle" style="vertical-align:middle;">' +
+          '<table ' + table + ' align="right"><tr><td>' +
+            logoHtml(IMAGES.digitaleLight, IMAGES.digitaleDark, 107, 40, "#DigitaleNtigusige", "#DigitaleNtigusige logo", "mr-digitale") +
+          '</td></tr></table>' +
+        '</td>' +
+      '</tr></table>' +
+    '</td></tr>' +
+
+    // 2. Banner: title and date line left, swirl flush right.
+    '<tr><td class="mr-banner" bgcolor="#D1E8F9" style="background-color:#D1E8F9;padding:0;">' +
+      '<table ' + table + ' width="100%" style="width:100%;"><tr>' +
+        '<td class="mr-banner-text" valign="middle" style="padding:28px 0 28px 32px;vertical-align:middle;">' +
+          '<div class="mr-title" style="font-family:' + SANS + ';font-size:22px;line-height:28px;font-weight:bold;color:#3B6CB3;">' +
+            'ICT Related Media Review</div>' +
+          '<div class="mr-date" style="font-family:' + SANS + ';font-size:15px;line-height:21px;color:#042C66;padding:4px 0 0 20px;">' +
+            escapeHtml(formatRange(week.from, week.to)) + '</div>' +
+        '</td>' +
+        '<td class="mr-swirl-cell" width="58" align="right" valign="middle" style="width:58px;vertical-align:middle;">' +
+          logoHtml(IMAGES.swirlLight, IMAGES.swirlDark, 58, 114, "", "Banner swirl", "mr-swirl") +
+        '</td>' +
+      '</tr></table>' +
+    '</td></tr>' +
+
+    // 3. Section title.
+    '<tr><td class="mr-pad" style="padding:24px 32px 12px 32px;">' +
+      '<div class="mr-section" style="border-left:3px solid #3B6CB3;padding-left:10px;font-family:' + SANS +
+        ';font-size:17px;line-height:23px;font-weight:bold;color:#3B6CB3;">Weekly Highlights</div>' +
+    '</td></tr>' +
+
+    // 4. Story rows, then 24px of space at the bottom (no footer: Zimbra adds it).
+    '<tr><td class="mr-pad-left" style="padding:0 0 24px 32px;">' +
+      '<table ' + table + ' width="100%" style="width:100%;border-collapse:collapse;">' + rows + '</table>' +
+    '</td></tr>' +
+
+    '</table>';
+}
+
+// Builds the plain-text version put on the clipboard next to the formatted email.
+function buildEmailText(week, stories) {
+  return "ICT Related Media Review\n" + formatRange(week.from, week.to) + "\n\nWeekly Highlights\n\n" +
+    stories.map(function (s, i) {
+      return pad2(i + 1) + " " + s.headline + " - " + s.source + " - " + s.link;
+    }).join("\n") + "\n";
+}
+
+
+// ===== SCREENS: the form, the preview and copying =====
+
+var fromEl = document.getElementById("fromDate");
+var toEl = document.getElementById("toDate");
+var dateLineEl = document.getElementById("dateLine");
+var storyListEl = document.getElementById("storyList");
+var counterEl = document.getElementById("counter");
+var confirmBox = document.getElementById("confirmBox");
+var surroundEl = document.getElementById("surround");
+var frameBox = document.getElementById("frameBox");
+var frameEl = document.getElementById("previewFrame");
+var copyBtn = document.getElementById("copyBtn");
+var copyFailEl = document.getElementById("copyFail");
+
+var stories = [];
+var nextUid = 1;
+var previewWidth = 620;
+var currentEmail = null;   // { html, text } shown in the preview and copied
+var previewTimer = null;
+var frameReady = false;    // true once the preview frame has loaded
+var frameDirect = true;    // false if this browser does not let the page write into the frame
+var copiedTimer = null;
+
+// Returns the picked week as { from, to }, or null if no From date is picked.
+function currentWeek() {
+  var from = fromInputValue(fromEl.value);
+  return from ? { from: from, to: addDays(from, 7) } : null;
+}
+
+// Sets "To" to From plus 7 days and updates the banner date line.
+function updateWeek() {
+  var week = currentWeek();
+  toEl.value = week ? toInputValue(week.to) : "";
+  dateLineEl.textContent = week ? formatRange(week.from, week.to) : 'Pick a "From" date';
+  schedulePreview();
+}
+
+// Creates an element with a class and optional text (text is never read as HTML).
+function el(tag, className, text) {
+  var e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text) e.textContent = text;
+  return e;
+}
+
+// Creates one empty story box with its fields and events, and adds it at the end.
+function addStory() {
+  var uid = nextUid++;
+  var s = { uid: uid, headlineEdited: false, sourceEdited: false, lastLink: "", lookupId: 0 };
+
+  s.box = el("div", "story");
+  var head = el("div", "story-head");
+  s.numEl = el("span", "story-num");
+  s.numEl.setAttribute("aria-hidden", "true");
+  s.removeBtn = el("button", "text-btn", "Remove");
+  s.removeBtn.type = "button";
+  head.appendChild(s.numEl);
+  head.appendChild(s.removeBtn);
+
+  s.box.appendChild(head);
+  s.headline = makeField(s.box, "headline-" + uid, "Headline", "text", "Fills in from the link, or type it");
+  s.source = makeField(s.box, "source-" + uid, "Source", "text", "Fills in from the link, or type it");
+  s.link = makeField(s.box, "link-" + uid, "Link", "url", "Paste the article link");
+  s.statusEl = el("div", "msg");
+  s.statusEl.setAttribute("aria-live", "polite");
+  s.errorEl = el("div", "msg msg-error");
+  s.errorEl.setAttribute("role", "alert");
+  s.warnEl = el("div", "msg msg-warn");
+  s.box.appendChild(s.statusEl);
+  s.box.appendChild(s.errorEl);
+  s.box.appendChild(s.warnEl);
+
+  s.link.addEventListener("input", function () {
+    s.errorEl.textContent = "";
+    if (!s.link.value.trim()) clearLink(s);
+    onFormEdited();
+  });
+  s.link.addEventListener("paste", function () {
+    setTimeout(function () { handleLinkChange(s); }, 0);
+  });
+  s.link.addEventListener("blur", function () { handleLinkChange(s); });
+  s.link.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); handleLinkChange(s); }
+  });
+  s.headline.addEventListener("input", function () {
+    s.headlineEdited = true;
+    if (s.statusKind === "fail" && s.headline.value.trim()) setStatus(s, "", "");
+    onFormEdited();
+  });
+  s.source.addEventListener("input", function () { s.sourceEdited = true; onFormEdited(); });
+  [s.headline, s.source].forEach(function (input) {
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
+  });
+  s.removeBtn.addEventListener("click", function () { removeStory(s); });
+
+  stories.push(s);
+  storyListEl.appendChild(s.box);
+  return s;
+}
+
+// Adds a visible label and an input to a story box and returns the input.
+function makeField(box, id, labelText, type, placeholder) {
+  var label = el("label", "", labelText);
+  label.htmlFor = id;
+  var input = document.createElement("input");
+  input.type = type;
+  input.id = id;
+  input.placeholder = placeholder;
+  input.autocomplete = "off";
+  input.spellcheck = type !== "url";
+  box.appendChild(label);
+  box.appendChild(input);
+  return input;
+}
+
+// Reads the three values of a story box and says whether it is empty or complete.
+function storyState(s) {
+  var link = s.link.value.trim();
+  var headline = s.headline.value.trim();
+  var source = s.source.value.trim();
+  return {
+    link: link, headline: headline, source: source,
+    empty: !link && !headline && !source,
+    complete: !!(link && headline && source && isFullLink(link))
+  };
+}
+
+// Shows the lookup status under the Link field ("busy", "ok", "fail" or "" to hide it).
+function setStatus(s, kind, text) {
+  s.statusKind = kind;
+  s.statusEl.className = "msg" + (kind ? " status-" + kind : "");
+  s.statusEl.textContent = "";
+  if (kind === "busy") s.statusEl.appendChild(el("span", "spinner"));
+  if (text) s.statusEl.appendChild(document.createTextNode(text));
+}
+
+// True while the story box is still on the page (not removed).
+function isPresent(s) {
+  return stories.indexOf(s) !== -1;
+}
+
+// Called when the link is pasted, the field loses focus, or Enter is pressed: fills Source and Headline.
+function handleLinkChange(s) {
+  var link = s.link.value.trim();
+  if (!link) { clearLink(s); onFormEdited(); return; }
+  if (!isFullLink(link)) {
+    s.lookupId++;
+    setStatus(s, "", "");
+    s.errorEl.textContent = "Paste a full link that starts with https://";
+    return;
+  }
+  if (link === s.lastLink) return;
+
+  // A changed link (not the first one) starts over: unedited text goes, and both fields fill again.
+  if (s.lastLink) {
+    if (!s.headlineEdited) s.headline.value = "";
+    s.headlineEdited = false;
+    s.sourceEdited = false;
+  }
+  s.lastLink = link;
+  if (!s.sourceEdited) s.source.value = sourceNameFor(link);
+
+  var id = ++s.lookupId;
+  setStatus(s, "busy", "Looking up the headline...");
+  onFormEdited();
+
+  lookUpHeadline(link, sourceNameFor(link)).then(function (headline) {
+    if (id !== s.lookupId || !isPresent(s)) return;
+    if (!s.headlineEdited) s.headline.value = headline;
+    setStatus(s, "ok", "Filled in. Check it before you continue.");
+    onFormEdited();
+  }, function () {
+    if (id !== s.lookupId || !isPresent(s)) return;
+    setStatus(s, "fail", "Couldn't read the headline. Type it above.");
+    var active = document.activeElement;
+    if (!s.headlineEdited && (!active || active === document.body || s.box.contains(active))) {
+      s.headline.focus();
     }
-    return a.getDate() + ' - ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear();
-  }
-
-  function currentLabel() {
-    if (!startEl.value || !endEl.value) return null;
-    var a = fromInput(startEl.value), b = fromInput(endEl.value);
-    if (b < a) return null;
-    return formatRange(a, b);
-  }
-
-  function refresh() {
-    var label = currentLabel();
-    labelEl.textContent = label || 'Pick a "From" date';
-    goEl.disabled = !(label && templateHtml && missing.length === 0);
-  }
-
-  function findMissing(html) {
-    var list = [];
-    html.replace(/START STORY (\d+)([\s\S]*?)END STORY \1/g, function (m, num, body) {
-      var parts = [];
-      body.replace(/\[\[(Add headline|Add source|Paste link)\]\]/g, function (p, text) { parts.push(PLACEHOLDERS[text]); });
-      if (parts.length) list.push('Story ' + num + ': ' + parts.join(', '));
-    });
-    return list;
-  }
-
-  function readSelected() {
-    var files = Array.prototype.slice.call(filesEl.files);
-    var html = files.filter(function (f) { return /\.html?$/i.test(f.name); })[0];
-    var css = files.filter(function (f) { return /\.css$/i.test(f.name); })[0];
-    return Promise.all([html ? html.text() : null, css ? css.text() : null]).then(function (r) {
-      return { html: r[0], css: r[1], htmlName: html && html.name, cssName: css && css.name };
-    });
-  }
-
-  function inlineStyles(html, css) {
-    var keep = [];
-    var plain = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]+\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, function (m) {
-      keep.push(m);
-      return '';
-    });
-    var doc = new DOMParser().parseFromString(html, 'text/html');
-    var own = [];
-    doc.querySelectorAll('[style]').forEach(function (el) {
-      own.push([el, el.getAttribute('style')]);
-      el.removeAttribute('style');
-    });
-    plain.replace(/([^{}]+)\{([^{}]*)\}/g, function (m, selectors, decls) {
-      if (/\[data-og/.test(selectors)) { keep.push(m.trim()); return; }
-      selectors.split(',').forEach(function (sel) {
-        doc.querySelectorAll(sel.trim()).forEach(function (el) {
-          var before = (el.getAttribute('style') || '').replace(/;?\s*$/, '');
-          el.setAttribute('style', (before ? before + '; ' : '') + decls.trim().replace(/\s+/g, ' '));
-        });
-      });
-    });
-    own.forEach(function (o) {
-      var before = (o[0].getAttribute('style') || '').replace(/;?\s*$/, '');
-      o[0].setAttribute('style', (before ? before + '; ' : '') + o[1]);
-    });
-    var link = doc.querySelector('link[href="styles.css"]');
-    var style = doc.createElement('style');
-    style.textContent = '\n' + keep.join('\n\n') + '\n';
-    if (link) link.replaceWith(style); else doc.head.appendChild(style);
-    return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
-  }
-
-  var today = new Date();
-  var monday = addDays(new Date(today.getFullYear(), today.getMonth(), today.getDate()), -((today.getDay() + 6) % 7));
-  startEl.value = toInput(monday);
-  endEl.value = toInput(addDays(monday, 7));
-
-  startEl.addEventListener('change', function () {
-    endEl.value = startEl.value ? toInput(addDays(fromInput(startEl.value), 7)) : '';
-    refresh();
+    onFormEdited();
   });
+}
 
-  filesEl.addEventListener('click', function () { filesEl.value = ''; });
+// Called when the Link field is emptied: cancels any lookup and clears unedited auto-filled text.
+function clearLink(s) {
+  s.lookupId++;
+  s.lastLink = "";
+  s.errorEl.textContent = "";
+  setStatus(s, "", "");
+  if (!s.headlineEdited) s.headline.value = "";
+  if (!s.sourceEdited) s.source.value = "";
+}
 
-  filesEl.addEventListener('change', function () {
-    templateHtml = null; templateCss = null; missing = [];
-    readSelected().then(function (f) {
-      templateHtml = f.html; templateCss = f.css;
-      var msgs = [];
-      if (!templateHtml) msgs.push('<span class="warn">No .html file selected.</span>');
-      else if (!/class="banner-date"/.test(templateHtml)) { msgs.push('<span class="warn">' + f.htmlName + ' has no banner date line. Is this the right file?</span>'); templateHtml = null; }
-      if (!templateCss) msgs.push('<span class="warn">No styles.css selected. The sent email would have no design at all.</span>');
-      if (templateHtml) missing = findMissing(templateHtml);
-      if (missing.length) {
-        msgs.push('<span class="warn">Not filled in yet:<br>' + missing.join('<br>') +
-          '<br>Fill them in, or delete the stories you do not need, save, then choose the files again.</span>');
-      }
-      fileStatusEl.innerHTML = msgs.join('<br>');
-      refresh();
-    });
+// Empties a story box completely.
+function resetStory(s) {
+  s.link.value = "";
+  s.headline.value = "";
+  s.source.value = "";
+  s.headlineEdited = false;
+  s.sourceEdited = false;
+  clearLink(s);
+}
+
+// Removes a story box (or clears it if it is the only one) and renumbers the rest.
+function removeStory(s) {
+  var index = stories.indexOf(s);
+  if (stories.length === 1) {
+    resetStory(s);
+    onFormEdited();
+    s.headline.focus();
+    return;
+  }
+  s.lookupId++;
+  stories.splice(index, 1);
+  storyListEl.removeChild(s.box);
+  onFormEdited();
+  var next = stories[Math.min(index, stories.length - 1)];
+  if (next) next.headline.focus();
+}
+
+// Runs after any change in the form: hides old messages, updates the boxes and the preview.
+function onFormEdited() {
+  copyFailEl.textContent = "";
+  refreshStories();
+  schedulePreview();
+}
+
+// Adds a new empty box when the last one is complete, renumbers, checks duplicates and updates the counter.
+function refreshStories() {
+  var last = stories[stories.length - 1];
+  if (stories.length < MAX_STORIES && storyState(last).complete) addStory();
+
+  var firstSeen = {};
+  var completeCount = 0;
+  stories.forEach(function (s, i) {
+    var num = pad2(i + 1);
+    s.numEl.textContent = num;
+    s.link.setAttribute("aria-label", "Story " + num + " link");
+    s.headline.setAttribute("aria-label", "Story " + num + " headline");
+    s.source.setAttribute("aria-label", "Story " + num + " source");
+    s.removeBtn.setAttribute("aria-label", "Remove story " + num);
+
+    var state = storyState(s);
+    if (state.complete) completeCount++;
+    var key = state.link.replace(/\/+$/, "");
+    if (key && Object.prototype.hasOwnProperty.call(firstSeen, key)) {
+      s.warnEl.textContent = "This link is already in story " + pad2(firstSeen[key] + 1) + ".";
+    } else {
+      s.warnEl.textContent = "";
+      if (key) firstSeen[key] = i;
+    }
   });
+  counterEl.textContent = completeCount + " of " + MAX_STORIES + " stories";
+}
 
-  goEl.addEventListener('click', function () {
-    readSelected().then(build, function () {
-      fileStatusEl.innerHTML = '<span class="warn">A file changed after you chose it. Click Choose Files and select both files again.</span>';
-    });
-  });
+// Joins words as "a, b and c".
+function joinWithAnd(list) {
+  if (list.length < 2) return list.join("");
+  return list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+}
 
-  function build(f) {
-    templateHtml = f.html; templateCss = f.css;
-    missing = findMissing(templateHtml);
-    if (missing.length) {
-      fileStatusEl.innerHTML = '<span class="warn">Not filled in yet:<br>' + missing.join('<br>') + '</span>';
-      refresh();
+// Returns the complete stories in order, or explains in copyFail what is missing and returns null.
+function checkStories() {
+  var complete = [];
+  for (var i = 0; i < stories.length; i++) {
+    var s = stories[i];
+    var st = storyState(s);
+    if (st.empty) continue;
+    if (st.complete) {
+      complete.push({ link: st.link, headline: st.headline, source: st.source });
+      continue;
+    }
+    var num = pad2(i + 1);
+    var focusField, message;
+    if (st.link && !isFullLink(st.link)) {
+      message = "Story " + num + " needs a full link that starts with https://";
+      focusField = s.link;
+    } else {
+      var missing = [];
+      if (!st.headline) missing.push("a headline");
+      if (!st.source) missing.push("a source");
+      if (!st.link) missing.push("a link");
+      message = "Story " + num + " needs " + joinWithAnd(missing) + ".";
+      focusField = !st.headline ? s.headline : (!st.source ? s.source : s.link);
+    }
+    s.box.scrollIntoView({ behavior: "smooth", block: "center" });
+    focusField.focus({ preventScroll: true });
+    // Set after moving focus, because leaving a Link field can clear old messages.
+    copyFailEl.textContent = message;
+    return null;
+  }
+  if (!complete.length) {
+    copyFailEl.textContent = "Add at least one story to copy.";
+    return null;
+  }
+  return complete;
+}
+
+// Returns the stories that are complete, for the live preview (unfinished boxes are skipped).
+function completeStories() {
+  return stories.map(storyState).filter(function (st) { return st.complete; })
+    .map(function (st) { return { link: st.link, headline: st.headline, source: st.source }; });
+}
+
+// Shows the in-page "Clear all stories?" question.
+function askStartOver() {
+  confirmBox.hidden = false;
+  document.getElementById("confirmKeep").focus();
+}
+
+// Removes every story box and leaves one empty box. The week is kept.
+function clearAllStories() {
+  stories.forEach(function (s) { s.lookupId++; storyListEl.removeChild(s.box); });
+  stories = [];
+  addStory();
+  confirmBox.hidden = true;
+  onFormEdited();
+  stories[0].headline.focus();
+}
+
+// Updates the preview shortly after typing stops, so it does not redraw on every key.
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(renderPreview, 250);
+}
+
+// The preview page around the email: only the empty image slot outline is added.
+function previewPageCss() {
+  return "body{margin:0;background:#FFFFFF;}" +
+    ".mr-slot{box-sizing:border-box;border:1px dashed #9DADC5;}" +
+    ".mr-slot::before{content:attr(data-slot);display:block;padding:4px 6px;" +
+    "font:11px/14px Arial,Helvetica,sans-serif;color:#7A8AA3;text-align:left;}";
+}
+
+// Builds the email from the form and shows it in the preview panel. The copy uses the same result.
+function renderPreview() {
+  clearTimeout(previewTimer);
+  var week = currentWeek();
+  if (!week) return;
+  var list = completeStories();
+  currentEmail = { html: buildEmailHtml(week, list), text: buildEmailText(week, list) };
+  // Turn the dark rule off, so the preview does not follow this computer's own dark mode setting.
+  var body = currentEmail.html.replace("@media (prefers-color-scheme: dark)", "@media not all");
+  frameEl.style.width = previewWidth + "px";
+  if (frameReady && frameDirect) {
+    try {
+      var doc = frameEl.contentDocument;
+      doc.getElementById("pv").textContent = previewPageCss();
+      doc.getElementById("mail").innerHTML = body;
+      fitPreview();
       return;
+    } catch (e) {
+      frameDirect = false;
     }
-    var label = currentLabel();
-    var out = templateHtml.replace(/(<div class="banner-date"[^>]*>)[\s\S]*?(<\/div>)/, '$1' + label + '$2');
-
-    out = out.replace(/\[\[([\s\S]*?)\]\]/g, function (m, inner) { return inner.trim(); });
-
-    out = out.replace(/src="images\//g, function () { return 'src="' + IMAGE_BASE; });
-
-    if (templateCss) out = inlineStyles(out, templateCss);
-
-    var blob = new Blob([out], { type: 'text/html' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'media-review-email-' + startEl.value + '.html';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    fileStatusEl.innerHTML = '<span class="ok">Saved.</span>';
   }
+  if (!frameDirect) frameEl.srcdoc = previewDocument(previewPageCss(), body);
+}
 
-  refresh();
+// The whole page shown inside the preview frame.
+function previewDocument(css, body) {
+  return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<style id="pv">' + css + '</style></head><body><div id="mail">' + body + '</div></body></html>';
+}
+
+// Sizes the preview frame to the email and shrinks it to fit the panel.
+function fitPreview() {
+  var height = 1100;
+  try {
+    height = frameEl.contentDocument.getElementById("mail").offsetHeight || height;
+  } catch (e) { /* keep the fixed height */ }
+  frameEl.style.height = height + "px";
+  var room = surroundEl.clientWidth - 24;
+  var scale = Math.min(1, room / previewWidth);
+  frameEl.style.transform = "scale(" + scale + ")";
+  frameBox.style.width = Math.floor(previewWidth * scale) + "px";
+  frameBox.style.height = Math.ceil(height * scale) + "px";
+}
+
+// Copies the email as formatted content, falling back to a selection copy if needed.
+function copyEmail() {
+  copyFailEl.textContent = "";
+  if (!currentWeek()) {
+    copyFailEl.textContent = 'Pick a "From" date first.';
+    fromEl.focus();
+    return;
+  }
+  if (!checkStories()) return;
+  renderPreview();
+  var html = currentEmail.html;
+  var text = currentEmail.text;
+  if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+    try {
+      var item = new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([text], { type: "text/plain" })
+      });
+      navigator.clipboard.write([item]).then(function () {
+        showCopyResult(true);
+      }, function () {
+        showCopyResult(copyBySelection(html));
+      });
+      return;
+    } catch (e) { /* fall through to the selection copy */ }
+  }
+  showCopyResult(copyBySelection(html));
+}
+
+// Older way to copy: puts the email in a hidden editable box, selects it and copies it.
+function copyBySelection(html) {
+  var holder = document.createElement("div");
+  holder.contentEditable = "true";
+  holder.setAttribute("aria-hidden", "true");
+  holder.style.cssText = "position:fixed;left:-10000px;top:0;width:620px;";
+  holder.innerHTML = html; // built by buildEmailHtml, where every value is escaped
+  document.body.appendChild(holder);
+  var ok = false;
+  var sel = window.getSelection();
+  try {
+    var range = document.createRange();
+    range.selectNodeContents(holder);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    ok = document.execCommand("copy");
+  } catch (e) {
+    ok = false;
+  }
+  sel.removeAllRanges();
+  document.body.removeChild(holder);
+  copyBtn.focus();
+  return ok;
+}
+
+// Shows "Copied" for 2 seconds, or the failure message.
+function showCopyResult(ok) {
+  if (ok) {
+    copyBtn.textContent = "Copied";
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(function () { copyBtn.textContent = "Copy email"; }, 2000);
+  } else {
+    copyFailEl.textContent = "Couldn't copy. Try again.";
+  }
+}
+
+// Wires up the buttons, sets the default week and shows one empty story box.
+function init() {
+  fromEl.value = toInputValue(defaultFromDate(new Date()));
+  updateWeek();
+  fromEl.addEventListener("input", updateWeek);
+  fromEl.addEventListener("change", updateWeek);
+
+  addStory();
+  refreshStories();
+  stories[0].headline.focus();
+
+  document.getElementById("startOverBtn").addEventListener("click", askStartOver);
+  document.getElementById("confirmClear").addEventListener("click", clearAllStories);
+  document.getElementById("confirmKeep").addEventListener("click", function () {
+    confirmBox.hidden = true;
+    document.getElementById("startOverBtn").focus();
+  });
+
+  frameEl.addEventListener("load", function () {
+    if (!frameReady) {
+      frameReady = true;
+      renderPreview();
+    } else {
+      fitPreview();
+    }
+  });
+  frameEl.srcdoc = previewDocument("", "");
+  window.addEventListener("resize", fitPreview);
+  copyBtn.addEventListener("click", copyEmail);
+}
+
+init();
 </script>
 </body>
 </html>
